@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rivin Enterprises | Premier Financial Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        :root {
+            --bg-dark: #050505;
+            --accent-blue: #00a8ff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f5f5f5;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #111 0%, #050505 100%);
+        }
+
+        .glass-panel {
+            background: rgba(15, 15, 15, 0.85);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 168, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #00a8ff, #005c8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-btn {
+            background: transparent; border: 1px solid #333; color: #888;
+            padding: 12px 24px; transition: all 0.3s ease;
+            font-size: 0.75rem; font-weight: 800; letter-spacing: 2px;
+            text-transform: uppercase; cursor: pointer;
+        }
+
+        .filter-btn.active { border-color: var(--accent-blue); color: var(--accent-blue); }
+        .service-card { transition: opacity 0.4s ease, transform 0.4s ease; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #333; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+        ::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <nav class="fixed w-full z-50 py-4 px-8 border-b border-white/5 bg-black/40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-2xl font-black tracking-widest uppercase">Rivin</div>
+            <div class="hidden md:flex space-x-8 text-[10px] font-bold uppercase tracking-[0.2em]">
+                <a href="#about" class="hover:text-[#00a8ff] transition-colors">Firm</a>
+                <a href="#expertise" class="hover:text-[#00a8ff] transition-colors">Expertise</a>
+                <a href="#matrix" class="hover:text-[#00a8ff] transition-colors">Matrix</a>
+                <a href="#contact" class="hover:text-[#00a8ff] transition-colors">Contact</a>
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="openModal('signup')" class="px-4 py-2 border border-white/20 text-white text-[9px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">Sign Up</button>
+                <button onclick="openModal('schedule')" class="px-4 py-2 bg-white text-black text-[9px] font-bold uppercase tracking-widest hover:bg-gray-200 transition-all">Schedule Meeting</button>
+                <button onclick="openModal('login')" class="px-4 py-2 bg-[#00a8ff] text-white text-[9px] font-bold uppercase tracking-widest hover:shadow-[0_0_15px_rgba(0,168,255,0.4)] transition-all">Portal</button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="min-h-screen flex items-center justify-center text-center px-6 pt-20">
+        <div class="max-w-4xl z-10">
+            <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-6 leading-tight">
+                Architecting <br/> <span class="gradient-text">Financial Clarity</span>
+            </h1>
+            <p class="text-base md:text-lg text-gray-400 font-light mb-10 tracking-wide max-w-2xl mx-auto leading-relaxed">
+                Rivin Enterprises specializes in high-level tax intelligence, corporate structuring, and automated GST compliance for scaling businesses and high-net-worth individuals.
+            </p>
+            <div class="flex justify-center gap-4">
+                <a href="#expertise" class="px-8 py-4 bg-[#00a8ff] text-white font-bold uppercase tracking-[0.2em] text-[10px] transition-all hover:bg-[#005c8a]">Explore Capabilities</a>
+                <button onclick="openModal('schedule')" class="px-8 py-4 border border-white/20 text-white font-bold uppercase tracking-[0.2em] text-[10px] transition-all hover:border-[#00a8ff] hover:text-[#00a8ff]">Book Consultation</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="about" class="py-24 px-6 bg-black/60 relative z-10 border-t border-white/5">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-sm text-[#00a8ff] font-bold uppercase tracking-widest mb-4">The Firm</h2>
+                <h3 class="text-3xl font-black uppercase mb-6 leading-tight">Engineering Growth Through Financial Defense.</h3>
+                <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                    Headquartered in Hyderabad, Rivin Enterprises transcends traditional accounting by merging certified tax expertise with next-generation digital automation.
+                </p>
+                <p class="text-sm text-gray-400 leading-relaxed mb-8">
+                    Our team acts as an impenetrable shield for your corporate ledgers, ensuring absolute compliance with regulatory frameworks while actively mapping strategies to retain capital, scale operations, and structure your corporate entities for maximum valuation.
+                </p>
+            </div>
+            <div class="glass-panel p-10 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-[#00a8ff] blur-[100px] opacity-20"></div>
+                <h4 class="text-lg font-bold uppercase mb-4">Our Mandate</h4>
+                <ul class="space-y-4 text-sm text-gray-300">
+                    <li class="flex items-start"><span class="text-[#00a8ff] mr-3">✦</span> <strong>Integrity:</strong> Uncompromising adherence to legal tax frameworks.</li>
+                    <li class="flex items-start"><span class="text-[#00a8ff] mr-3">✦</span> <strong>Intelligence:</strong> Proactive identification of capital-saving opportunities.</li>
+                    <li class="flex items-start"><span class="text-[#00a8ff] mr-3">✦</span> <strong>Innovation:</strong> Automating redundant financial processes to zero errors.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="expertise" class="py-24 px-6 bg-transparent relative z-10">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-sm text-[#00a8ff] font-bold uppercase tracking-widest mb-4">Core Competencies</h2>
+                <h3 class="text-4xl font-black uppercase tracking-tighter">Strategic Capabilities</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-panel p-8">
+                    <h4 class="text-xl font-bold uppercase mb-4 text-[#00a8ff]">Tax Intelligence</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-6">Corporate income tax structuring, MAT planning, and aggressive defense during GST audits to protect your capital.</p>
+                </div>
+                <div class="glass-panel p-8">
+                    <h4 class="text-xl font-bold uppercase mb-4 text-[#00a8ff]">Corporate Structuring</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-6">End-to-end incorporation for Pvt Ltds, MoA drafting, and Transfer Pricing agreements for cross-border operations.</p>
+                </div>
+                <div class="glass-panel p-8">
+                    <h4 class="text-xl font-bold uppercase mb-4 text-[#00a8ff]">Financial Automation</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-6">ERP systems, multi-state GST reconciliations, and API-driven virtual CFO dashboards for absolute cash flow visibility.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="matrix" class="py-24 px-6 bg-black/80 relative z-10 border-t border-b border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-black uppercase tracking-tighter mb-4">Investment Matrix</h2>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4 mb-16">
+                <button class="filter-btn active" onclick="filterServices('all', this)">All Mandates</button>
+                <button class="filter-btn" onclick="filterServices('tier1', this)">₹5K - ₹50K</button>
+                <button class="filter-btn" onclick="filterServices('tier2', this)">₹50K - ₹2L</button>
+                <button class="filter-btn" onclick="filterServices('tier3', this)">₹2L - ₹5L</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="services-grid">
+                <div class="glass-panel p-8 service-card" data-tier="tier1">
+                    <h3 class="text-lg font-bold uppercase mb-1">Compliance Pro</h3>
+                    <p class="text-[#00a8ff] text-[10px] font-bold tracking-widest uppercase mb-6">₹15K - ₹50K</p>
+                    <ul class="space-y-3 text-[10px] text-gray-400 uppercase tracking-wider mb-8">
+                        <li>✦ Full Year GST & IT Filings</li>
+                        <li>✦ Dedicated Account Manager</li>
+                    </ul>
+                    <button onclick="openModal('inquiry', 'Compliance Pro')" class="w-full py-3 border border-white/10 text-[9px] font-bold uppercase tracking-widest hover:border-[#00a8ff] hover:text-[#00a8ff]">Select Mandate</button>
+                </div>
+
+                <div class="glass-panel p-8 service-card border-[#00a8ff]/40 bg-[#00a8ff]/5 shadow-[0_0_20px_rgba(0,168,255,0.1)]" data-tier="tier2">
+                    <h3 class="text-lg font-bold uppercase mb-1">Structuring</h3>
+                    <p class="text-[#00a8ff] text-[10px] font-bold tracking-widest uppercase mb-6">₹50K - ₹1L</p>
+                    <ul class="space-y-3 text-[10px] text-gray-300 uppercase tracking-wider mb-8">
+                        <li>✦ Pvt Ltd Incorporation</li>
+                        <li>✦ MoA & AoA Drafting</li>
+                    </ul>
+                    <button onclick="openModal('inquiry', 'Structuring')" class="w-full py-3 bg-[#00a8ff] text-white text-[9px] font-bold uppercase tracking-widest hover:bg-[#005c8a]">Select Mandate</button>
+                </div>
+
+                <div class="glass-panel p-8 service-card" data-tier="tier3">
+                    <h3 class="text-lg font-bold uppercase mb-1">Enterprise Command</h3>
+                    <p class="text-[#00a8ff] text-[10px] font-bold tracking-widest uppercase mb-6">₹3.5L - ₹5L</p>
+                    <ul class="space-y-3 text-[10px] text-gray-400 uppercase tracking-wider mb-8">
+                        <li>✦ Board-Level Strategy</li>
+                        <li>✦ M&A Tax Defense</li>
+                    </ul>
+                    <button onclick="openModal('inquiry', 'Enterprise Command')" class="w-full py-3 border border-white/10 text-[9px] font-bold uppercase tracking-widest hover:border-[#00a8ff] hover:text-[#00a8ff]">Select Mandate</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-24 px-6 bg-transparent relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
+            
+            <div class="glass-panel p-10 flex flex-col justify-between">
+                <div>
+                    <h4 class="text-2xl font-black uppercase mb-8">Corporate Command</h4>
+                    
+                    <div class="mb-6">
+                        <h5 class="text-[10px] text-[#00a8ff] font-bold uppercase tracking-widest mb-2">Registered Office</h5>
+                        <p class="text-sm text-gray-300 leading-relaxed uppercase">
+                            Flat/Door/Block No: 3-3-50/1/5/B1/4<br/>
+                            Rivin, Amruth Arced<br/>
+                            Kachiguda Station Road, Kachiguda<br/>
+                            Hyderabad, Telangana, Pin 500027
+                        </p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h5 class="text-[10px] text-[#00a8ff] font-bold uppercase tracking-widest mb-2">Registration Intelligence</h5>
+                        <p class="text-sm text-gray-300 leading-relaxed uppercase">
+                            <strong>GSTIN:</strong> 36AEZPW9861J1Z3<br/>
+                            <strong>UDYAM:</strong> UDYAM-TS-02-0300679
+                        </p>
+                    </div>
+
+                    <div class="mb-6">
+                        <h5 class="text-[10px] text-[#00a8ff] font-bold uppercase tracking-widest mb-2">Communication Hub</h5>
+                        <p class="text-sm text-gray-300 leading-relaxed uppercase">
+                            <strong>Official Email:</strong> support@rivinenterprises.com
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel p-10">
+                <h4 class="text-xl font-bold uppercase mb-6 border-b border-white/10 pb-4">Secure Transmission</h4>
+                <form onsubmit="submitToEmail(event, 'General Contact')" class="space-y-5">
+                    <div class="grid grid-cols-2 gap-5">
+                        <input type="text" name="Name" placeholder="NAME" required class="w-full bg-black/60 border border-white/10 p-4 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <input type="text" name="Company" placeholder="COMPANY" required class="w-full bg-black/60 border border-white/10 p-4 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                    </div>
+                    <input type="email" name="Email" placeholder="CORPORATE EMAIL" required class="w-full bg-black/60 border border-white/10 p-4 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                    <textarea name="Message" placeholder="DETAILED MESSAGE" required class="w-full bg-black/60 border border-white/10 p-4 text-xs uppercase text-white outline-none focus:border-[#00a8ff] h-32"></textarea>
+                    <button type="submit" class="w-full py-5 bg-[#00a8ff] text-white font-bold uppercase text-[10px] tracking-[0.2em] hover:bg-[#005c8a]">Send Transmission</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div id="modal-overlay" onclick="closeModal(event)">
+        <div class="glass-panel p-10 w-full max-w-md relative max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white text-xl z-50">✕</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <footer id="legal" class="py-20 px-8 border-t border-white/10 bg-[#020202] relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 text-[10px] text-gray-600 uppercase tracking-widest leading-loose">
+            <div>
+                <h4 class="text-white text-lg font-black mb-4">Rivin</h4>
+                <p>Architects of scalable tax and compliance solutions. Operating globally from Hyderabad, India.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Terms & Ethics</h4>
+                <p>Strategic advisory only. Final market risks and execution decisions reside solely with the corporate client.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Privacy Shield</h4>
+                <p>Corporate ledgers, PAN, GSTIN, and proprietary data are protected by bank-grade, zero-trust encryption.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Refund Matrix</h4>
+                <p>Due to immediate IP deployment, mandate fees are strictly non-refundable post-commencement.</p>
+            </div>
+        </div>
+        <div class="text-center border-t border-white/5 mt-16 pt-8 text-[9px] text-gray-700 uppercase tracking-[0.4em]">
+            &copy; 2026 Rivin Enterprises. GSTIN: 36AEZPW9861J1Z3 | UDYAM-TS-02-0300679. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script>
+        // Web3Forms API Integration
+        const WEB3FORMS_ACCESS_KEY = "202e2f30-bad8-436d-9da5-5503ca5ba736";
+
+        const overlay = document.getElementById('modal-overlay');
+        const content = document.getElementById('modal-content');
+
+        function openModal(type, serviceName = '') {
+            overlay.style.display = 'flex';
+            
+            if(type === 'inquiry') {
+                content.innerHTML = `
+                    <h2 class="text-2xl font-black uppercase mb-1">Initiate Request</h2>
+                    <p class="text-[10px] text-[#00a8ff] font-bold mb-6 uppercase tracking-widest">${serviceName}</p>
+                    <form onsubmit="submitToEmail(event, 'Service Inquiry: ${serviceName}')" class="space-y-4">
+                        <input type="text" name="Name" placeholder="CORPORATE ENTITY / NAME" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <input type="email" name="Email" placeholder="OFFICIAL EMAIL" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <textarea name="Requirements" placeholder="FINANCIAL REQUIREMENTS" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff] h-24"></textarea>
+                        <button type="submit" class="w-full py-4 bg-[#00a8ff] text-white font-bold uppercase text-[10px] tracking-[0.2em] hover:bg-[#005c8a]">Submit to Strategist</button>
+                    </form>
+                `;
+            } else if(type === 'signup') {
+                content.innerHTML = `
+                    <h2 class="text-2xl font-black uppercase mb-6">Client Onboarding</h2>
+                    <p class="text-[10px] text-gray-400 mb-6 uppercase tracking-widest">Your details will be verified by our team.</p>
+                    <form onsubmit="submitToEmail(event, 'New Client Signup')" class="space-y-4">
+                        <input type="text" name="Legal_Name" placeholder="LEGAL CORPORATE NAME" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <input type="text" name="GSTIN" placeholder="GSTIN (OPTIONAL)" class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <input type="email" name="Email" placeholder="SECURE EMAIL" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <input type="tel" name="Phone" placeholder="DIRECT CONTACT NUMBER" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <button type="submit" class="w-full py-4 bg-white text-black font-bold uppercase text-[10px] tracking-[0.2em] hover:bg-gray-200">Transmit Signup Data</button>
+                    </form>
+                `;
+            } else if(type === 'schedule') {
+                content.innerHTML = `
+                    <h2 class="text-2xl font-black uppercase mb-2">Schedule Meeting</h2>
+                    <p class="text-[10px] text-gray-400 mb-6 uppercase tracking-widest">Book a dedicated slot with our architects.</p>
+                    <form onsubmit="submitToEmail(event, 'Meeting Request')" class="space-y-4">
+                        <input type="text" name="Name" placeholder="YOUR NAME" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <input type="email" name="Email" placeholder="YOUR EMAIL" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-[9px] text-gray-500 uppercase tracking-widest mb-1 block">Preferred Date</label>
+                                <input type="date" name="Requested_Date" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-gray-500 uppercase tracking-widest mb-1 block">Time Slot (IST)</label>
+                                <select name="Requested_Time" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-gray-400 outline-none focus:border-[#00a8ff]">
+                                    <option value="10:00 AM">10:00 AM</option>
+                                    <option value="12:00 PM">12:00 PM</option>
+                                    <option value="03:00 PM">03:00 PM</option>
+                                    <option value="05:00 PM">05:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <select name="Discussion_Topic" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-gray-400 outline-none focus:border-[#00a8ff]">
+                            <option value="">Select Primary Topic</option>
+                            <option value="New Incorporation">New Incorporation</option>
+                            <option value="Tax Audit Defense">Tax Audit Defense</option>
+                            <option value="ERP Automation">ERP Automation</option>
+                            <option value="General Advisory">General Advisory</option>
+                        </select>
+                        
+                        <button type="submit" class="w-full py-4 bg-[#00a8ff] text-white font-bold uppercase text-[10px] tracking-[0.2em] hover:bg-[#005c8a]">Confirm Request</button>
+                    </form>
+                `;
+            } else if(type === 'login') {
+                content.innerHTML = `
+                    <h2 class="text-2xl font-black uppercase mb-6">Portal Access</h2>
+                    <form onsubmit="handleDemo(event)" class="space-y-4">
+                        <input type="email" placeholder="REGISTERED EMAIL" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <input type="password" placeholder="PASSWORD" required class="w-full bg-black/60 border border-white/10 p-3 text-xs uppercase text-white outline-none focus:border-[#00a8ff]">
+                        <button class="w-full py-4 bg-[#00a8ff] text-white font-bold uppercase text-[10px] tracking-[0.2em] hover:bg-[#005c8a]">Authenticate</button>
+                    </form>
+                `;
+            }
+        }
+
+        function closeModal(e) { if(!e || e.target === overlay) overlay.style.display = 'none'; }
+        
+        function handleDemo(e) {
+            e.preventDefault();
+            content.innerHTML = `<div class="text-center py-10"><h2 class="text-xl font-black uppercase mb-2 text-red-500">Access Denied</h2><p class="text-[10px] text-gray-500 uppercase tracking-widest">Portal connection offline.</p></div>`;
+            setTimeout(closeModal, 2000);
+        }
+
+        async function submitToEmail(e, subjectLine) {
+            e.preventDefault();
+            const form = e.target;
+            const btn = form.querySelector('button');
+            
+            btn.innerHTML = "TRANSMITTING...";
+            btn.style.opacity = "0.7";
+
+            const formData = new FormData(form);
+            formData.append("access_key", WEB3FORMS_ACCESS_KEY);
+            formData.append("subject", `Rivin Alert: ${subjectLine}`);
+            formData.append("from_name", "Rivin Command Center");
+
+            try {
+                const response = await fetch("https://api.web3forms.com/submit", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showSuccessUI("Transmission Secure", "Your data has been securely routed to HQ.");
+                    form.reset();
+                } else {
+                    btn.innerHTML = "ERROR. TRY AGAIN.";
+                    btn.style.backgroundColor = "red";
+                }
+            } catch (error) {
+                btn.innerHTML = "NETWORK ERROR";
+                btn.style.backgroundColor = "red";
+            }
+        }
+
+        function showSuccessUI(title, msg) {
+            if(overlay.style.display === 'flex') {
+                content.innerHTML = `
+                    <div class="text-center py-10">
+                        <div class="text-5xl text-[#00a8ff] mb-4">✓</div>
+                        <h2 class="text-xl font-black uppercase mb-2">${title}</h2>
+                        <p class="text-[10px] text-gray-500 uppercase tracking-widest leading-loose">${msg}</p>
+                    </div>
+                `;
+                setTimeout(closeModal, 4000);
+            } else {
+                alert(`${title}\n${msg}`);
+            }
+        }
+
+        function filterServices(tier, btn) {
+            const cards = document.querySelectorAll('.service-card');
+            const btns = document.querySelectorAll('.filter-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            cards.forEach(card => {
+                if(tier === 'all' || card.getAttribute('data-tier') === tier) {
+                    card.style.display = 'block';
+                    setTimeout(() => card.style.opacity = '1', 50);
+                } else {
+                    card.style.opacity = '0';
+                    setTimeout(() => card.style.display = 'none', 400);
+                }
+            });
+        }
+
+        // 3D Background Engine
+        let scene = new THREE.Scene();
+        let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        let renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        let geo = new THREE.IcosahedronGeometry(5, 1);
+        let mat = new THREE.MeshBasicMaterial({ color: 0x00a8ff, wireframe: true, transparent: true, opacity: 0.1 });
+        let node = new THREE.Mesh(geo, mat);
+        scene.add(node);
+
+        let partGeo = new THREE.BufferGeometry();
+        let pos = new Float32Array(3000 * 3);
+        for(let i=0; i<9000; i++) pos[i] = (Math.random() - 0.5) * 60;
+        partGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        let particles = new THREE.Points(partGeo, new THREE.PointsMaterial({ size: 0.05, color: 0x00a8ff, transparent: true, opacity: 0.3 }));
+        scene.add(particles);
+
+        camera.position.z = 18;
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            node.rotation.y += 0.002;
+            particles.rotation.y += 0.001;
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
